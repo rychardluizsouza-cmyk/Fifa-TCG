@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA World Cup 2026 - TCG</title>
+    <style>
+        :root {
+            --gold: #d4a843;
+            --gold-light: #f0d68a;
+            --green: #0a5c2a;
+            --blue: #0d2b5e;
+            --bg: #0a0f14;
+            --card-bg: #111827;
+            --text: #e8e0d0;
+            --common: #a0a0a0;
+            --uncommon: #4ade80;
+            --rare: #60a5fa;
+            --super-rare: #c084fc;
+            --legendary: #fbbf24;
+            --epic: linear-gradient(135deg, #ff0080, #ff8c00, #40e0d0, #ff0080);
+            --panel-bg: #1a1f2b;
+            --border: #2a3040;
+            --hover-glow: 0 0 20px rgba(212, 168, 67, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(10, 92, 42, 0.3) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(13, 43, 94, 0.4) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 100%, rgba(180, 140, 40, 0.15) 0%, transparent 50%);
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0f14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 3px;
+        }
+
+        /* LOADING INDICATOR */
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 4px solid #333;
+            border-top-color: var(--gold);
+            animation: spin 0.8s linear infinite;
+        }
+        .loading-spinner.active {
+            display: block;
+        }
+        @keyframes spin {
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9998;
+        }
+        .loading-overlay.active {
+            display: block;
+        }
+
+        /* MAIN CONTAINER */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            background: linear-gradient(180deg, #1a1f2b 0%, #151920 100%);
+            border-bottom: 2px solid var(--gold);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        .top-bar .logo {
+            font-size: 1.4em;
+            font-weight: 900;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--gold), #fff8dc, var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            cursor: pointer;
+        }
+        .top-bar .resources {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.95em;
+            background: #1f2633;
+            padding: 7px 14px;
+            border-radius: 25px;
+            border: 1px solid #333;
+        }
+        .resource-item .icon {
+            font-size: 1.3em;
+        }
+        .coin-icon {
+            color: #fbbf24;
+        }
+        .xp-icon {
+            color: #60a5fa;
+        }
+        .pack-icon {
+            color: #c084fc;
+        }
+
+        /* NAVIGATION TABS */
+        .nav-tabs {
+            display: flex;
+            gap: 4px;
+            padding: 6px 10px;
+            background: #11161d;
+            border-bottom: 1px solid #222;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: sticky;
+            top: 56px;
+            z-index: 99;
+        }
+        .nav-tab {
+            padding: 10px 18px;
+            cursor: pointer;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            background: transparent;
+            border: 1px solid transparent;
+            color: #aaa;
+            white-space: nowrap;
+        }
+        .nav-tab:hover {
+            color: #fff;
+            background: #1f2633;
+            border-color: #444;
+        }
+        .nav-tab.active {
+            background: var(--gold);
+            color: #000;
+            border-color: var(--gold);
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(212, 168, 67, 0.4);
+        }
+
+        /* MAIN CONTENT AREA */
+        .main-content {
+            flex: 1;
+            padding: 15px;
+            position: relative;
+            min-height: 60vh;
+        }
+        .scene {
+            display: none;
+            animation: fadeSlideIn 0.4s ease;
+        }
+        .scene.active {
+            display: block;
+        }
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* CARDS */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 14px;
+            padding: 10px 0;
+        }
+        .player-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid #2a3040;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            min-width: 160px;
+        }
+        .player-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-glow);
+            border-color: var(--gold);
+            z-index: 5;
+        }
+        .player-card .card-inner {
+            position: relative;
+            z-index: 2;
+        }
+        .player-card .card-shine {
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .player-card:hover .card-shine {
+            opacity: 1;
+            animation: shineMove 1.5s ease-in-out;
+        }
+        @keyframes shineMove {
+            0% {
+                transform: translate(-30%, -30%);
+            }
+            100% {
+                transform: translate(30%, 30%);
+            }
+        }
+        .card-rarity-border {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            pointer-events: none;
+            z-index: 0;
+            border: 3px solid transparent;
+        }
+        .rarity-common .card-rarity-border {
+            border-color: var(--common);
+            box-shadow: inset 0 0 10px rgba(160, 160, 160, 0.2);
+        }
+        .rarity-uncommon .card-rarity-border {
+            border-color: var(--uncommon);
+            box-shadow: inset 0 0 15px rgba(74, 222, 128, 0.25);
+        }
+        .rarity-rare .card-rarity-border {
+            border-color: var(--rare);
+            box-shadow: inset 0 0 20px rgba(96, 165, 250, 0.3);
+        }
+        .rarity-super-rare .card-rarity-border {
+            border-color: var(--super-rare);
+            box-shadow: inset 0 0 25px rgba(192, 132, 252, 0.35);
+        }
+        .rarity-legendary .card-rarity-border {
+            border-color: var(--legendary);
+            box-shadow: inset 0 0 30px rgba(251, 191, 36, 0.5);
+            animation: legendaryGlow 2s ease-in-out infinite;
+        }
+        .rarity-epic .card-rarity-border {
+            border: 3px solid transparent;
+            background: var(--epic);
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: epicRainbow 3s linear infinite;
+            box-shadow: 0 0 40px rgba(255, 128, 0, 0.6);
+        }
+        @keyframes legendaryGlow {
+            0%,
+            100% {
+                box-shadow: inset 0 0 30px rgba(251, 191, 36, 0.5);
+            }
+            50% {
+                box-shadow: inset 0 0 50px rgba(251, 191, 36, 0.9), 0 0 30px rgba(251, 191, 36, 0.6);
+            }
+        }
+        @keyframes epicRainbow {
+            0% {
+                filter: hue-rotate(0deg);
+            }
+            100% {
+                filter: hue-rotate(360deg);
+            }
+        }
+        .card-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            background: #1f2937;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            border: 2px solid #444;
+            position: relative;
+            z-index: 2;
+        }
+        .card-name {
+            font-weight: 700;
+            font-size: 0.9em;
+            margin: 4px 0;
+            z-index: 2;
+            position: relative;
+        }
+        .card-team {
+            font-size: 0.75em;
+            color: #aaa;
+            z-index: 2;
+            position: relative;
+        }
+        .card-stats {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 6px;
+            z-index: 2;
+            position: relative;
+        }
+        .stat-badge {
+            background: #1f2937;
+            padding: 3px 7px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: 600;
+            color: #ccc;
+        }
+        .card-number {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-weight: 900;
+            font-size: 0.85em;
+            color: #555;
+            z-index: 2;
+        }
+        .card-flip-btn {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border: 1px solid #555;
+            padding: 4px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.7em;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .player-card:hover .card-flip-btn {
+            opacity: 1;
+        }
+
+        /* ALBUM */
+        .album-container {
+            background: #1a1a0a;
+            border-radius: 20px;
+            padding: 20px;
+            border: 3px solid #3d3020;
+            box-shadow: inset 0 0 60px rgba(139, 90, 40, 0.2);
+        }
+        .album-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .album-title {
+            font-size: 1.8em;
+            font-weight: 900;
+            color: #d4a843;
+            letter-spacing: 3px;
+        }
+        .album-progress {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: center;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .progress-bar-outer {
+            flex: 1;
+            min-width: 200px;
+            max-width: 500px;
+            height: 20px;
+            background: #2a2015;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #555;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #0a5c2a, #d4a843);
+            transition: width 0.6s ease;
+            border-radius: 10px;
+        }
+        .team-page {
+            background: #1f1a10;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 0;
+            border: 1px solid #3d3020;
+        }
+        .team-page h3 {
+            color: #d4a843;
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .team-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+        }
+        .album-slot {
+            width: 75px;
+            height: 100px;
+            background: #1a1508;
+            border-radius: 10px;
+            border: 2px dashed #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            font-size: 0.7em;
+            text-align: center;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .album-slot.filled {
+            border: 2px solid #4ade80;
+            background: #0a1a0a;
+            animation: stampIn 0.5s ease;
+        }
+        .album-slot:hover {
+            border-color: #d4a843;
+            box-shadow: 0 0 12px rgba(212, 168, 67, 0.3);
+        }
+        .album-slot .silhouette {
+            font-size: 2em;
+            opacity: 0.3;
+        }
+        @keyframes stampIn {
+            0% {
+                transform: scale(1.4);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(0.9);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* PACK OPENING */
+        .pack-opening-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 200;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .pack-opening-overlay.active {
+            display: flex;
+        }
+        .pack-envelope {
+            width: 200px;
+            height: 280px;
+            background: linear-gradient(135deg, #c41e3a, #8b0000);
+            border-radius: 15px;
+            cursor: pointer;
+            position: relative;
+            border: 4px solid #d4a843;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            transition: all 0.3s;
+            animation: floatPack 3s ease-in-out infinite;
+        }
+        @keyframes floatPack {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+        .pack-envelope:hover {
+            transform: scale(1.05);
+            box-shadow: 0 25px 60px rgba(212, 168, 67, 0.5);
+        }
+        .pack-envelope.opening {
+            animation: tearOpen 0.8s ease forwards;
+        }
+        @keyframes tearOpen {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.2) rotate(5deg);
+            }
+            100% {
+                transform: scale(0) rotate(20deg);
+                opacity: 0;
+            }
+        }
+        .revealed-cards {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            animation: cardsFlyIn 0.6s ease;
+        }
+        @keyframes cardsFlyIn {
+            from {
+                transform: translateY(100px) scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* DUEL ARENA */
+        .duel-arena {
+            background: radial-gradient(ellipse at center, #1a3a1a 0%, #0a1a0a 60%, #050 100%);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            border: 3px solid #2a5a2a;
+            position: relative;
+            min-height: 350px;
+        }
+        .duel-field {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .duel-team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .duel-card-slot {
+            width: 100px;
+            height: 140px;
+            background: #1a1a0a;
+            border-radius: 12px;
+            border: 2px solid #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7em;
+            text-align: center;
+            flex-direction: column;
+        }
+        .duel-card-slot:hover {
+            border-color: #d4a843;
+            box-shadow: 0 0 15px rgba(212, 168, 67, 0.4);
+        }
+        .duel-score {
+            font-size: 3em;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #d4a843, #b8860b);
+            color: #000;
+            box-shadow: 0 4px 15px rgba(212, 168, 67, 0.4);
+        }
+        .btn-gold:hover {
+            box-shadow: 0 6px 25px rgba(212, 168, 67, 0.7);
+            transform: translateY(-2px);
+        }
+        .btn-blue {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #d4a843;
+            color: #d4a843;
+        }
+        .btn-outline:hover {
+            background: rgba(212, 168, 67, 0.15);
+        }
+        .btn-sm {
+            padding: 5px 14px;
+            font-size: 0.75em;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 150;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: #1a1f2b;
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 2px solid #d4a843;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: #1f2633;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid #d4a843;
+            animation: slideInRight 0.4s ease;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        @keyframes slideInRight {
+            from {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .card-grid {
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 8px;
+            }
+            .player-card {
+                padding: 6px;
+                border-radius: 10px;
+                min-width: 120px;
+            }
+            .card-avatar {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5em;
+            }
+            .nav-tab {
+                padding: 7px 12px;
+                font-size: 0.75em;
+            }
+            .top-bar {
+                padding: 8px 12px;
+            }
+            .top-bar .logo {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING -->
+    <div class="loading-overlay" id="loadingOverlay"></div>
+    <div class="loading-spinner" id="loadingSpinner"></div>
+
+    <!-- TOASTS -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- APP -->
+    <div class="app-container" id="appContainer">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <span class="logo" onclick="navigateTo('home')">⚽ FIFA 2026 TCG</span>
+            <div class="resources">
+                <div class="resource-item"><span class="icon coin-icon">🪙</span> <span id="coinDisplay">500</span></div>
+                <div class="resource-item"><span class="icon xp-icon">⭐</span> <span id="xpDisplay">0</span></div>
+                <div class="resource-item"><span class="icon pack-icon">📦</span> <span id="packDisplay">3</span></div>
+            </div>
+        </div>
+
+        <!-- NAV TABS -->
+        <div class="nav-tabs" id="navTabs">
+            <div class="nav-tab active" data-scene="home">🏠 Início</div>
+            <div class="nav-tab" data-scene="album">📒 Álbum</div>
+            <div class="nav-tab" data-scene="collection">💎 Coleção</div>
+            <div class="nav-tab" data-scene="shop">🛒 Loja</div>
+            <div class="nav-tab" data-scene="trade">🤝 Trocas</div>
+            <div class="nav-tab" data-scene="duel">⚔️ Duelo</div>
+            <div class="nav-tab" data-scene="settings">⚙️ Config</div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content" id="mainContent">
+            <!-- HOME SCENE -->
+            <div class="scene active" id="scene-home">
+                <div style="text-align:center;padding:30px 0;">
+                    <h1 style="font-size:2.5em;font-weight:900;letter-spacing:3px;background:linear-gradient(135deg,#d4a843,#fff8dc,#d4a843);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">🏆 FIFA WORLD CUP 2026</h1>
+                    <p style="color:#aaa;margin:10px 0;">Trading Card Game — Monte seu álbum, troque cartas e duele!</p>
+                    <div style="display:flex;gap:15px;flex-wrap:wrap;justify-content:center;margin:20px 0;">
+                        <button class="btn btn-gold" onclick="openPack()">📦 Abrir Pacote</button>
+                        <button class="btn btn-blue" onclick="navigateTo('album')">📒 Ver Álbum</button>
+                        <button class="btn btn-outline" onclick="navigateTo('duel')">⚔️ Duelo Rápido</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:20px 0;">
+                        <div style="background:#1a1f2b;padding:15px;border-radius:15px;cursor:pointer;border:1px solid #333;" onclick="navigateTo('shop')">
+                            <span style="font-size:2em;">🛒</span><br>Loja de Pacotes
+                        </div>
+                        <div style="background:#1a1f2b;padding:15px;border-radius:15px;cursor:pointer;border:1px solid #333;" onclick="navigateTo('trade')">
+                            <span style="font-size:2em;">🤝</span><br>Centro de Trocas
+                        </div>
+                        <div style="background:#1a1f2b;padding:15px;border-radius:15px;cursor:pointer;border:1px solid #333;" onclick="navigateTo('album')">
+                            <span style="font-size:2em;">🏛️</span><br>Museu do Álbum
+                        </div>
+                        <div style="background:#1a1f2b;padding:15px;border-radius:15px;cursor:pointer;border:1px solid #333;" onclick="navigateTo('duel')">
+                            <span style="font-size:2em;">🏟️</span><br>Estádio
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALBUM SCENE -->
+            <div class="scene" id="scene-album">
+                <div class="album-container">
+                    <div class="album-header">
+                        <div class="album-title">📒 Álbum da Copa 2026</div>
+                        <div class="album-progress">
+                            <span>Progresso:</span>
+                            <div class="progress-bar-outer">
+                                <div class="progress-bar-inner" id="albumProgressBar" style="width:0%"></div>
+                            </div>
+                            <span id="albumProgressText">0 / 1248</span>
+                        </div>
+                    </div>
+                    <div id="albumContent" style="max-height:55vh;overflow-y:auto;"></div>
+                </div>
+            </div>
+
+            <!-- COLLECTION SCENE -->
+            <div class="scene" id="scene-collection">
+                <h2 style="color:#d4a843;">💎 Minha Coleção</h2>
+                <p style="color:#aaa;">Total de cartas únicas: <span id="uniqueCardCount">0</span> | Duplicatas: <span id="dupeCardCount">0</span></p>
+                <div class="card-grid" id="collectionGrid"></div>
+            </div>
+
+            <!-- SHOP SCENE -->
+            <div class="scene" id="scene-shop">
+                <h2 style="color:#d4a843;">🛒 Loja de Pacotes</h2>
+                <div style="display:flex;gap:20px;flex-wrap:wrap;margin:20px 0;">
+                    <div style="background:#1a1f2b;padding:20px;border-radius:15px;text-align:center;border:2px solid #444;flex:1;min-width:180px;">
+                        <h3>📦 Pacote Básico</h3>
+                        <p>3 cartas (Comum-Raro)</p>
+                        <p style="font-size:1.5em;font-weight:700;">🪙 100</p>
+                        <button class="btn btn-gold btn-sm" onclick="buyPack('basic')">Comprar</button>
+                    </div>
+                    <div style="background:#1a1f2b;padding:20px;border-radius:15px;text-align:center;border:2px solid #c084fc;flex:1;min-width:180px;">
+                        <h3>📦 Pacote Premium</h3>
+                        <p>5 cartas (Incomum-Lendário)</p>
+                        <p style="font-size:1.5em;font-weight:700;">🪙 300</p>
+                        <button class="btn btn-gold btn-sm" onclick="buyPack('premium')">Comprar</button>
+                    </div>
+                    <div style="background:#1a1f2b;padding:20px;border-radius:15px;text-align:center;border:2px solid #fbbf24;flex:1;min-width:180px;">
+                        <h3>📦 Pacote Épico</h3>
+                        <p>7 cartas (Raro-Épico)</p>
+                        <p style="font-size:1.5em;font-weight:700;">🪙 800</p>
+                        <button class="btn btn-gold btn-sm" onclick="buyPack('epic')">Comprar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRADE SCENE -->
+            <div class="scene" id="scene-trade">
+                <h2 style="color:#d4a843;">🤝 Centro de Trocas</h2>
+                <p style="color:#aaa;">Troque cartas duplicadas com a IA ou jogadores.</p>
+                <button class="btn btn-blue" onclick="initiateTrade()" style="margin:10px;">🔄 Iniciar Troca com IA</button>
+                <button class="btn btn-outline" onclick="simulateFriendTrade()" style="margin:10px;">👥 Simular Troca com Amigo</button>
+                <div id="tradeArea" style="margin-top:15px;"></div>
+            </div>
+
+            <!-- DUEL SCENE -->
+            <div class="scene" id="scene-duel">
+                <h2 style="color:#d4a843;">⚔️ Estádio — Duelo TCG</h2>
+                <div class="duel-arena" id="duelArena">
+                    <div class="duel-field">
+                        <div class="duel-team">
+                            <h3>👤 Você</h3>
+                            <div id="playerDuelSlots" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"></div>
+                        </div>
+                        <div class="duel-score">
+                            <span id="playerScore">0</span> × <span id="aiScore">0</span>
+                        </div>
+                        <div class="duel-team">
+                            <h3>🤖 IA</h3>
+                            <div id="aiDuelSlots" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-gold" onclick="startDuel()" style="margin-top:20px;">⚽ Iniciar Partida!</button>
+                    <div id="duelLog" style="margin-top:15px;max-height:200px;overflow-y:auto;text-align:left;background:#111;padding:10px;border-radius:10px;color:#ccc;font-size:0.85em;"></div>
+                </div>
+            </div>
+
+            <!-- SETTINGS SCENE -->
+            <div class="scene" id="scene-settings">
+                <h2 style="color:#d4a843;">⚙️ Configurações</h2>
+                <div style="background:#1a1f2b;padding:20px;border-radius:15px;max-width:500px;">
+                    <h3>🌐 Idioma / Language</h3>
+                    <select id="languageSelect" onchange="changeLanguage(this.value)" style="padding:10px;border-radius:10px;background:#111;color:#fff;border:1px solid #555;font-size:1em;width:100%;">
+                        <option value="pt-BR">Português (Brasil)</option>
+                        <option value="en">English (USA)</option>
+                        <option value="es">Español</option>
+                        <option value="fr">Français</option>
+                        <option value="de">Deutsch</option>
+                        <option value="it">Italiano</option>
+                    </select>
+                    <p style="margin-top:15px;color:#aaa;" id="settingsInfo">As traduções são aplicadas instantaneamente.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PACK OPENING OVERLAY -->
+    <div class="pack-opening-overlay" id="packOverlay">
+        <div id="packContent"></div>
+        <button class="btn btn-gold" id="packCloseBtn" style="margin-top:20px;display:none;" onclick="closePackOverlay()">✅ Coletar Cartas</button>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <script>
+        // ==================== GAME ENGINE ====================
+        const TOTAL_TEAMS = 48;
+        const PLAYERS_PER_TEAM = 26;
+        const TOTAL_PLAYERS = TOTAL_TEAMS * PLAYERS_PER_TEAM; // 1248
+
+        // Rarity thresholds based on stat sum (0-99 each, 6 stats → max 594)
+        const RARITY_CONFIG = [
+            { name: 'Comum', color: 'common', threshold: 200, emoji: '⬜' },
+            { name: 'Incomum', color: 'uncommon', threshold: 280, emoji: '🟢' },
+            { name: 'Raro', color: 'rare', threshold: 350, emoji: '🔵' },
+            { name: 'Super Raro', color: 'super-rare', threshold: 420, emoji: '🟣' },
+            { name: 'Lendário', color: 'legendary', threshold: 490, emoji: '🟡' },
+            { name: 'Épico', color: 'epic', threshold: 540, emoji: '🌈' },
+        ];
+
+        // Language strings
+        const translations = {
+            'pt-BR': {
+                home: 'Início',
+                album: 'Álbum',
+                collection: 'Coleção',
+                shop: 'Loja',
+                trade: 'Trocas',
+                duel: 'Duelo',
+                settings: 'Config',
+                openPack: 'Abrir Pacote',
+                buyPack: 'Comprar',
+                progress: 'Progresso',
+                coins: 'Moedas',
+            },
+            'en': {
+                home: 'Home',
+                album: 'Album',
+                collection: 'Collection',
+                shop: 'Shop',
+                trade: 'Trades',
+                duel: 'Duel',
+                settings: 'Settings',
+                openPack: 'Open Pack',
+                buyPack: 'Buy',
+                progress: 'Progress',
+                coins: 'Coins',
+            },
+            'es': {
+                home: 'Inicio',
+                album: 'Álbum',
+                collection: 'Colección',
+                shop: 'Tienda',
+                trade: 'Intercambios',
+                duel: 'Duelo',
+                settings: 'Ajustes',
+                openPack: 'Abrir Sobre',
+                buyPack: 'Comprar',
+                progress: 'Progreso',
+                coins: 'Monedas',
+            },
+            'fr': {
+                home: 'Accueil',
+                album: 'Album',
+                collection: 'Collection',
+                shop: 'Boutique',
+                trade: 'Échanges',
+                duel: 'Duel',
+                settings: 'Paramètres',
+                openPack: 'Ouvrir Pack',
+                buyPack: 'Acheter',
+                progress: 'Progrès',
+                coins: 'Pièces',
+            },
+            'de': {
+                home: 'Start',
+                album: 'Album',
+                collection: 'Sammlung',
+                shop: 'Shop',
+                trade: 'Tausch',
+                duel: 'Duell',
+                settings: 'Einstellungen',
+                openPack: 'Pack öffnen',
+                buyPack: 'Kaufen',
+                progress: 'Fortschritt',
+                coins: 'Münzen',
+            },
+            'it': {
+                home: 'Inizio',
+                album: 'Album',
+                collection: 'Collezione',
+                shop: 'Negozio',
+                trade: 'Scambi',
+                duel: 'Duello',
+                settings: 'Impostazioni',
+                openPack: 'Apri Pacchetto',
+                buyPack: 'Compra',
+                progress: 'Progresso',
+                coins: 'Monete',
+            },
+        };
+        let currentLanguage = 'pt-BR';
+
+        function t(key) {
+            return translations[currentLanguage]?.[key] || translations['pt-BR'][key] || key;
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            updateAllTexts();
+            showToast(`🌐 Idioma alterado para ${lang}`);
+        }
+
+        function updateAllTexts() {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                const scene = tab.dataset.scene;
+                if (scene && t(scene)) tab.childNodes[tab.childNodes.length - 1].textContent = ' ' + t(scene);
+            });
+        }
+
+        // ==================== DATA GENERATION ====================
+        const teamNames = [
+            'Canadá', 'México', 'Polônia', 'Holanda', 'EUA', 'Inglaterra', 'Senegal', 'Irã',
+            'Argentina', 'Arábia Saudita', 'Dinamarca', 'Tunísia', 'França', 'Austrália', 'Japão', 'Costa Rica',
+            'Alemanha', 'Marrocos', 'Croácia', 'Bélgica', 'Brasil', 'Sérvia', 'Suíça', 'Camarões',
+            'Portugal', 'Gana', 'Uruguai', 'Coreia do Sul', 'Espanha', 'Noruega', 'Nigéria', 'Equador',
+            'Itália', 'Chile', 'Colômbia', 'Egito', 'Suécia', 'Peru', 'Paraguai', 'África do Sul',
+            'China', 'Índia', 'Nova Zelândia', 'Emirados Árabes', 'Qatar', 'Kuwait', 'Bolívia', 'Venezuela'
+        ];
+        const teamCodes = [
+            'CAN', 'MEX', 'POL', 'NED', 'USA', 'ENG', 'SEN', 'IRN',
+            'ARG', 'KSA', 'DEN', 'TUN', 'FRA', 'AUS', 'JPN', 'CRC',
+            'GER', 'MAR', 'CRO', 'BEL', 'BRA', 'SRB', 'SUI', 'CMR',
+            'POR', 'GHA', 'URU', 'KOR', 'ESP', 'NOR', 'NGA', 'ECU',
+            'ITA', 'CHI', 'COL', 'EGY', 'SWE', 'PER', 'PAR', 'RSA',
+            'CHN', 'IND', 'NZL', 'UAE', 'QAT', 'KUW', 'BOL', 'VEN'
+        ];
+
+        const firstNames = ['Lucas', 'Marco', 'André', 'Carlos', 'Felipe', 'Diego', 'Rafael', 'Bruno', 'Thiago', 'Pedro',
+            'James', 'Harry', 'Mason', 'Jude', 'Phil', 'Marcus', 'Kylian', 'Antoine', 'Ousmane', 'Kai',
+            'Lionel', 'Julian', 'Rodri', 'Gavi', 'Lamine', 'Nico', 'Cristiano', 'Bruno', 'Ruben', 'Rafael',
+            'Vinicius', 'Rodrygo', 'Neymar', 'Alisson', 'Ederson', 'Kevin', 'Erling', 'Mohamed', 'Sadio', 'Heung-min'
+        ];
+        const lastNames = ['Silva', 'Santos', 'Oliveira', 'Costa', 'Pereira', 'Rodriguez', 'Martinez', 'Garcia',
+            'Johnson', 'Williams', 'Brown', 'Kane', 'Rice', 'Foden', 'Bellingham', 'Rashford',
+            'Mbappé', 'Griezmann', 'Dembélé', 'Havertz', 'Messi', 'Álvarez', 'Hernández', 'Pedri',
+            'Yamal', 'Williams', 'Ronaldo', 'Fernandes', 'Dias', 'Leão', 'Júnior', 'Goes', 'Jr', 'Becker',
+            'Moraes', 'De Bruyne', 'Haaland', 'Salah', 'Mané', 'Son', 'Kim', 'Mitoma'
+        ];
+        const positions = ['GOL', 'ZAG', 'LAT', 'VOL', 'MEI', 'ATA', 'PE', 'PD', 'SA', 'CA'];
+
+        let allPlayers = [];
+        let playerCollection = {}; // { playerId: { count, inAlbum } }
+        let albumSlots = {}; // { playerId: true } for filled slots
+        let coins = 500;
+        let xp = 0;
+        let packs = 3;
+        let tradeHistory = [];
+
+        function generateAllPlayers() {
+            allPlayers = [];
+            let playerId = 0;
+            for (let t = 0; t < TOTAL_TEAMS; t++) {
+                for (let p = 0; p < PLAYERS_PER_TEAM; p++) {
+                    const stats = {
+                        velocidade: Math.floor(Math.random() * 60) + 25,
+                        chute: Math.floor(Math.random() * 60) + 25,
+                        passe: Math.floor(Math.random() * 60) + 25,
+                        drible: Math.floor(Math.random() * 60) + 25,
+                        defesa: Math.floor(Math.random() * 60) + 25,
+                        fisico: Math.floor(Math.random() * 60) + 25,
+                    };
+                    const sum = Object.values(stats).reduce((a, b) => a + b, 0);
+                    let rarity = RARITY_CONFIG[0];
+                    for (const r of RARITY_CONFIG) {
+                        if (sum >= r.threshold) rarity = r;
+                    }
+                    const fn = firstNames[Math.floor(Math.random() * firstNames.length)];
+                    const ln = lastNames[Math.floor(Math.random() * lastNames.length)];
+                    allPlayers.push({
+                        id: playerId,
+                        name: `${fn} ${ln}`,
+                        team: teamNames[t],
+                        teamCode: teamCodes[t],
+                        position: positions[Math.floor(Math.random() * positions.length)],
+                        number: Math.floor(Math.random() * 99) + 1,
+                        stats,
+                        sum,
+                        rarity: rarity.name,
+                        rarityColor: rarity.color,
+                        rarityEmoji: rarity.emoji,
+                        isSpecial: false,
+                    });
+                    playerId++;
+                }
+            }
+            // Add special cards
+            const specials = [
+                { name: 'Estádio Azteca', type: 'Estádio', rarity: 'Lendário', rarityColor: 'legendary', emoji: '🏟️',
+                    isSpecial: true },
+                { name: 'Bola Official 2026', type: 'Bola', rarity: 'Super Raro', rarityColor: 'super-rare',
+                    emoji: '⚽', isSpecial: true },
+                { name: 'Técnico Lendário', type: 'Técnico', rarity: 'Lendário', rarityColor: 'legendary', emoji: '👔',
+                    isSpecial: true },
+                { name: 'Pelé - O Rei', type: 'Lenda', rarity: 'Épico', rarityColor: 'epic', emoji: '👑',
+                isSpecial: true },
+                { name: 'Maradona - La Mano', type: 'Lenda', rarity: 'Épico', rarityColor: 'epic', emoji: '🙌',
+                    isSpecial: true },
+                { name: 'FIFA World Cup Trophy', type: 'Troféu', rarity: 'Épico', rarityColor: 'epic', emoji: '🏆',
+                    isSpecial: true, stats: { velocidade: 99, chute: 99, passe: 99, drible: 99, defesa: 99,
+                        fisico: 99 }, sum: 594 },
+            ];
+            specials.forEach((s, i) => {
+                allPlayers.push({
+                    id: TOTAL_PLAYERS + i,
+                    name: s.name,
+                    team: 'FIFA',
+                    teamCode: 'FIFA',
+                    position: s.type,
+                    number: 0,
+                    stats: s.stats || { velocidade: 80, chute: 80, passe: 80, drible: 80, defesa: 80,
+                        fisico: 80 },
+                    sum: s.stats ? 594 : 480,
+                    rarity: s.rarity,
+                    rarityColor: s.rarityColor,
+                    rarityEmoji: s.emoji,
+                    isSpecial: s.isSpecial,
+                });
+            });
+        }
+
+        function getPlayerById(id) {
+            return allPlayers.find(p => p.id === id);
+        }
+
+        function getRandomPlayer(rarityMin = 0) {
+            const eligible = allPlayers.filter(p => {
+                const rIdx = RARITY_CONFIG.findIndex(r => r.name === p.rarity);
+                return rIdx >= rarityMin;
+            });
+            if (eligible.length === 0) return allPlayers[Math.floor(Math.random() * allPlayers.length)];
+            return eligible[Math.floor(Math.random() * eligible.length)];
+        }
+
+        // ==================== SAVE/LOAD ====================
+        function saveGame() {
+            const data = { coins, xp, packs, playerCollection, albumSlots, tradeHistory, currentLanguage };
+            localStorage.setItem('fifa2026tcg_save', JSON.stringify(data));
+        }
+
+        function loadGame() {
+            const raw = localStorage.getItem('fifa2026tcg_save');
+            if (raw) {
+                try {
+                    const data = JSON.parse(raw);
+                    coins = data.coins || 500;
+                    xp = data.xp || 0;
+                    packs = data.packs || 3;
+                    playerCollection = data.playerCollection || {};
+                    albumSlots = data.albumSlots || {};
+                    tradeHistory = data.tradeHistory || [];
+                    currentLanguage = data.currentLanguage || 'pt-BR';
+                } catch (e) {
+                    resetGame();
+                }
+            } else {
+                resetGame();
+            }
+        }
+
+        function resetGame() {
+            coins = 500;
+            xp = 0;
+            packs = 3;
+            playerCollection = {};
+            albumSlots = {};
+            tradeHistory = [];
+            // Give some starter cards
+            for (let i = 0; i < 15; i++) {
+                const p = getRandomPlayer(0);
+                if (!playerCollection[p.id]) playerCollection[p.id] = { count: 0, inAlbum: false };
+                playerCollection[p.id].count++;
+                if (!albumSlots[p.id] && Object.keys(albumSlots).length < 30) {
+                    albumSlots[p.id] = true;
+                    playerCollection[p.id].inAlbum = true;
+                }
+            }
+            saveGame();
+        }
+
+        // ==================== UI HELPERS ====================
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s';
+                setTimeout(() => toast.remove(), 500);
+            }, 2500);
+        }
+
+        function showLoading(ms = 600) {
+            document.getElementById('loadingOverlay').classList.add('active');
+            document.getElementById('loadingSpinner').classList.add('active');
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    document.getElementById('loadingOverlay').classList.remove('active');
+                    document.getElementById('loadingSpinner').classList.remove('active');
+                    resolve();
+                }, ms);
+            });
+        }
+
+        function updateResources() {
+            document.getElementById('coinDisplay').textContent = coins;
+            document.getElementById('xpDisplay').textContent = xp;
+            document.getElementById('packDisplay').textContent = packs;
+        }
+
+        function navigateTo(sceneName) {
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            const scene = document.getElementById('scene-' + sceneName);
+            if (scene) scene.classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            const tab = document.querySelector(`.nav-tab[data-scene="${sceneName}"]`);
+            if (tab) tab.classList.add('active');
+            refreshScene(sceneName);
+            saveGame();
+        }
+
+        function refreshScene(sceneName) {
+            switch (sceneName) {
+                case 'album':
+                    renderAlbum();
+                    break;
+                case 'collection':
+                    renderCollection();
+                    break;
+                case 'duel':
+                    renderDuelSetup();
+                    break;
+                case 'trade':
+                    document.getElementById('tradeArea').innerHTML = '';
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        // ==================== ALBUM ====================
+        function renderAlbum() {
+            const container = document.getElementById('albumContent');
+            const totalSlots = TOTAL_PLAYERS;
+            const filledSlots = Object.keys(albumSlots).filter(id => albumSlots[id] && getPlayerById(parseInt(
+            id))).length;
+            document.getElementById('albumProgressBar').style.width = (filledSlots / totalSlots * 100) + '%';
+            document.getElementById('albumProgressText').textContent = `${filledSlots} / ${totalSlots}`;
+
+            // Check completion
+            if (filledSlots >= totalSlots && totalSlots > 0) {
+                triggerAlbumCompletion();
+            }
+
+            let html = '';
+            for (let t = 0; t < TOTAL_TEAMS; t++) {
+                const teamPlayers = allPlayers.filter(p => p.team === teamNames[t] && !p.isSpecial);
+                const filled = teamPlayers.filter(p => albumSlots[p.id]).length;
+                html += `<div class="team-page">
+                    <h3>${teamNames[t]} <span style="font-size:0.7em;color:#aaa;">(${filled}/${PLAYERS_PER_TEAM})</span></h3>
+                    <div class="team-slots">`;
+                teamPlayers.forEach(p => {
+                    const isFilled = albumSlots[p.id];
+                    html += `<div class="album-slot ${isFilled ? 'filled' : ''}" 
+                        onclick="${isFilled ? `showCardDetail(${p.id})` : `tryFillSlot(${p.id})`}"
+                        title="${p.name} - ${p.position} #${p.number}">
+                        ${isFilled ? `<span style="font-size:1.5em;">${p.rarityEmoji}</span><small>${p.name.split(' ').pop()}</small>` 
+                            : `<span class="silhouette">👤</span><small>#${p.number}</small>`}
+                    </div>`;
+                });
+                html += '</div></div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function tryFillSlot(playerId) {
+            const p = getPlayerById(playerId);
+            if (!p) return;
+            if (playerCollection[playerId] && playerCollection[playerId].count > 0 && !albumSlots[playerId]) {
+                albumSlots[playerId] = true;
+                playerCollection[playerId].inAlbum = true;
+                playerCollection[playerId].count--;
+                showToast(`📒 ${p.name} colado no álbum!`);
+                saveGame();
+                renderAlbum();
+                updateResources();
+            } else if (albumSlots[playerId]) {
+                showToast('Este slot já está preenchido!');
+            } else {
+                showToast('Você não possui esta carta! Abra pacotes ou troque para obtê-la.');
+            }
+        }
+
+        function triggerAlbumCompletion() {
+            showToast('🏆 PARABÉNS! Álbum 100% completo! Prêmio FIFA desbloqueado!');
+            // Give epic trophy card
+            const trophyCard = allPlayers.find(p => p.name === 'FIFA World Cup Trophy');
+            if (trophyCard && !playerCollection[trophyCard.id]) {
+                playerCollection[trophyCard.id] = { count: 1, inAlbum: true };
+                albumSlots[trophyCard.id] = true;
+            }
+            coins += 2000;
+            xp += 5000;
+            saveGame();
+        }
+
+        function showCardDetail(playerId) {
+            const p = getPlayerById(playerId);
+            if (!p) return;
+            const modal = document.getElementById('modalContent');
+            modal.innerHTML = `
+                <div style="text-align:center;">
+                    <div class="card-rarity-border rarity-${p.rarityColor}" style="position:relative;display:inline-block;border-radius:16px;padding:3px;">
+                        <div style="background:#111827;border-radius:14px;padding:20px;min-width:200px;">
+                            <div class="card-avatar" style="width:80px;height:80px;font-size:2.5em;margin:0 auto;">${p.rarityEmoji}</div>
+                            <h3>${p.name}</h3>
+                            <p>${p.team} | ${p.position} | #${p.number}</p>
+                            <p style="color:${p.rarityColor === 'epic' ? '#ff8c00' : 'var(--gold)'};">⭐ ${p.rarity}</p>
+                            <div class="card-stats" style="margin:10px 0;">
+                                ${Object.entries(p.stats).map(([k,v]) => `<span class="stat-badge">${k}: ${v}</span>`).join('')}
+                            </div>
+                            <p>Soma: ${p.sum}</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-outline" style="margin-top:15px;width:100%;" onclick="closeModal()">Fechar</button>
+            `;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ==================== COLLECTION ====================
+        function renderCollection() {
+            const grid = document.getElementById('collectionGrid');
+            const ownedIds = Object.keys(playerCollection).filter(id => playerCollection[id].count > 0);
+            document.getElementById('uniqueCardCount').textContent = ownedIds.length;
+            const dupes = ownedIds.reduce((sum, id) => sum + Math.max(0, playerCollection[id].count - (albumSlots[id] ? 0 :
+                1)), 0);
+            document.getElementById('dupeCardCount').textContent = Math.max(0, dupes);
+
+            let html = '';
+            ownedIds.forEach(id => {
+                const p = getPlayerById(parseInt(id));
+                if (!p) return;
+                const count = playerCollection[id].count;
+                html += renderCardHTML(p, count);
+            });
+            grid.innerHTML = html || '<p style="color:#aaa;">Nenhuma carta na coleção. Abra pacotes!</p>';
+        }
+
+        function renderCardHTML(p, count = 1) {
+            return `
+            <div class="player-card rarity-${p.rarityColor}" onclick="showCardDetail(${p.id})">
+                <div class="card-shine"></div>
+                <div class="card-rarity-border"></div>
+                <div class="card-inner">
+                    <span class="card-number">#${p.number}</span>
+                    <div class="card-avatar">${p.rarityEmoji}</div>
+                    <div class="card-name">${p.name}</div>
+                    <div class="card-team">${p.team} · ${p.position}</div>
+                    <div class="card-stats">
+                        <span class="stat-badge">⚡${p.stats.velocidade}</span>
+                        <span class="stat-badge">🎯${p.stats.chute}</span>
+                        <span class="stat-badge">🦶${p.stats.drible}</span>
+                    </div>
+                    ${count > 1 ? `<span style="position:absolute;top:5px;left:8px;background:#d4a843;color:#000;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75em;z-index:3;">${count}</span>` : ''}
+                </div>
+            </div>`;
+        }
+
+        // ==================== PACK OPENING ====================
+        function buyPack(type) {
+            const prices = { basic: 100, premium: 300, epic: 800 };
+            const counts = { basic: 3, premium: 5, epic: 7 };
+            const rarityMins = { basic: 0, premium: 1, epic: 2 };
+            const price = prices[type];
+            if (coins < price) {
+                showToast('🪙 Moedas insuficientes!');
+                return;
+            }
+            coins -= price;
+            const packCards = [];
+            const count = counts[type];
+            const rMin = rarityMins[type];
+            for (let i = 0; i < count; i++) {
+                packCards.push(getRandomPlayer(rMin));
+            }
+            updateResources();
+            saveGame();
+            showPackOpening(packCards);
+        }
+
+        function openPack() {
+            if (packs <= 0) {
+                showToast('Sem pacotes! Compre na loja.');
+                return;
+            }
+            packs--;
+            const packCards = [];
+            for (let i = 0; i < 5; i++) {
+                packCards.push(getRandomPlayer(0));
+            }
+            updateResources();
+            saveGame();
+            showPackOpening(packCards);
+        }
+
+        function showPackOpening(cards) {
+            const overlay = document.getElementById('packOverlay');
+            const content = document.getElementById('packContent');
+            const closeBtn = document.getElementById('packCloseBtn');
+            overlay.classList.add('active');
+            closeBtn.style.display = 'none';
+            content.innerHTML = `
+                <div class="pack-envelope" id="packEnvelope" onclick="tearPack()">
+                    <span>📦</span>
+                </div>
+                <p style="color:#fff;text-align:center;margin-top:10px;">Toque no envelope para abrir!</p>
+            `;
+            window._pendingPackCards = cards;
+        }
+
+        function tearPack() {
+            const envelope = document.getElementById('packEnvelope');
+            if (!envelope || envelope.classList.contains('opening')) return;
+            envelope.classList.add('opening');
+            const cards = window._pendingPackCards || [];
+            setTimeout(() => {
+                const content = document.getElementById('packContent');
+                let html = '<div class="revealed-cards">';
+                cards.forEach(p => {
+                    if (!playerCollection[p.id]) playerCollection[p.id] = { count: 0, inAlbum: false };
+                    playerCollection[p.id].count++;
+                    if (!albumSlots[p.id] && playerCollection[p.id].count === 1) {
+                        albumSlots[p.id] = true;
+                        playerCollection[p.id].inAlbum = true;
+                    }
+                    html += renderCardHTML(p);
+                });
+                html += '</div>';
+                content.innerHTML = html;
+                document.getElementById('packCloseBtn').style.display = 'inline-block';
+                saveGame();
+                updateResources();
+                showToast(`📦 ${cards.length} cartas adicionadas à coleção!`);
+            }, 800);
+        }
+
+        function closePackOverlay() {
+            document.getElementById('packOverlay').classList.remove('active');
+            window._pendingPackCards = [];
+            refreshScene('collection');
+            refreshScene('album');
+        }
+
+        function simulateFriendTrade() {
+            showToast('👥 Simulando troca com amigo...');
+            setTimeout(() => {
+                const myDupes = Object.keys(playerCollection).filter(id => playerCollection[id].count > 1);
+                if (myDupes.length === 0) {
+                    showToast('Você não tem duplicatas para trocar!');
+                    return;
+                }
+                const giveId = parseInt(myDupes[Math.floor(Math.random() * myDupes.length)]);
+                const neededIds = allPlayers.filter(p => !albumSlots[p.id] && p.id !== giveId);
+                const receiveId = neededIds.length > 0 ? neededIds[Math.floor(Math.random() * neededIds.length)].id :
+                    getRandomPlayer().id;
+                executeTrade(giveId, receiveId, 'Amigo');
+            }, 1000);
+        }
+
+        function initiateTrade() {
+            const myDupes = Object.keys(playerCollection).filter(id => playerCollection[id].count > 1);
+            const neededIds = allPlayers.filter(p => !albumSlots[p.id]);
+            if (myDupes.length === 0) {
+                showToast('Você não tem duplicatas para oferecer!');
+                return;
+            }
+            if (neededIds.length === 0) {
+                showToast('Você já completou todo o álbum! Incrível!');
+                return;
+            }
+            const giveId = parseInt(myDupes[Math.floor(Math.random() * myDupes.length)]);
+            const receiveId = neededIds[Math.floor(Math.random() * neededIds.length)].id;
+            const area = document.getElementById('tradeArea');
+            const giveP = getPlayerById(giveId);
+            const recP = getPlayerById(receiveId);
+            area.innerHTML = `
+                <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center;">
+                    <div style="text-align:center;">
+                        <h4>📤 Você oferece:</h4>
+                        ${renderCardHTML(giveP)}
+                    </div>
+                    <span style="font-size:2em;">🔄</span>
+                    <div style="text-align:center;">
+                        <h4>📥 IA oferece:</h4>
+                        ${renderCardHTML(recP)}
+                    </div>
+                </div>
+                <div style="text-align:center;margin-top:15px;">
+                    <button class="btn btn-gold" onclick="executeTrade(${giveId},${receiveId},'IA')">✅ Confirmar Troca</button>
+                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('tradeArea').innerHTML='';">Cancelar</button>
+                </div>
+            `;
+        }
+
+        function executeTrade(giveId, receiveId, partner) {
+            if (!playerCollection[giveId] || playerCollection[giveId].count < 1) {
+                showToast('Erro: carta não disponível.');
+                return;
+            }
+            playerCollection[giveId].count--;
+            if (playerCollection[giveId].count <= 0) {
+                delete playerCollection[giveId];
+            }
+            if (!playerCollection[receiveId]) playerCollection[receiveId] = { count: 0, inAlbum: false };
+            playerCollection[receiveId].count++;
+            if (!albumSlots[receiveId]) {
+                albumSlots[receiveId] = true;
+                playerCollection[receiveId].inAlbum = true;
+            }
+            tradeHistory.push({ giveId, receiveId, partner, time: new Date().toISOString() });
+            showToast(`🤝 Troca com ${partner} realizada! Nova carta colada no álbum!`);
+            document.getElementById('tradeArea').innerHTML = '';
+            saveGame();
+            updateResources();
+            refreshScene('collection');
+            refreshScene('album');
+        }
+
+        // ==================== DUEL SYSTEM ====================
+        let playerDuelTeam = [];
+        let aiDuelTeam = [];
+        let duelPlayerScore = 0;
+        let duelAiScore = 0;
+
+        function renderDuelSetup() {
+            const ownedIds = Object.keys(playerCollection).filter(id => playerCollection[id].count > 0);
+            const pSlots = document.getElementById('playerDuelSlots');
+            const aSlots = document.getElementById('aiDuelSlots');
+            // Auto-select best cards for player
+            const sorted = ownedIds.map(id => getPlayerById(parseInt(id))).filter(p => p).sort((a, b) => b.sum - a.sum);
+            playerDuelTeam = sorted.slice(0, 5);
+            // AI team
+            aiDuelTeam = [];
+            for (let i = 0; i < 5; i++) {
+                aiDuelTeam.push(getRandomPlayer(1));
+            }
+            pSlots.innerHTML = playerDuelTeam.map(p => `<div class="duel-card-slot">${p.rarityEmoji}<br>${p.name.split(' ').pop()}<br><small>${p.sum}</small></div>`)
+                .join('');
+            aSlots.innerHTML = aiDuelTeam.map(p => `<div class="duel-card-slot">${p.rarityEmoji}<br>${p.name.split(' ').pop()}<br><small>${p.sum}</small></div>`)
+                .join('');
+            duelPlayerScore = 0;
+            duelAiScore = 0;
+            document.getElementById('playerScore').textContent = '0';
+            document.getElementById('aiScore').textContent = '0';
+            document.getElementById('duelLog').innerHTML = '';
+        }
+
+        function startDuel() {
+            if (playerDuelTeam.length === 0) {
+                showToast('Seu time está vazio! Abra pacotes primeiro.');
+                return;
+            }
+            const log = document.getElementById('duelLog');
+            log.innerHTML = '<p style="color:#d4a843;">⚽ Apito inicial! A partida começou...</p>';
+            duelPlayerScore = 0;
+            duelAiScore = 0;
+            document.getElementById('playerScore').textContent = '0';
+            document.getElementById('aiScore').textContent = '0';
+
+            let round = 0;
+            const totalRounds = 5;
+
+            function playRound() {
+                if (round >= totalRounds) {
+                    const winner = duelPlayerScore > duelAiScore ? 'Você venceu!' :
+                        duelPlayerScore < duelAiScore ? 'IA venceu!' : 'Empate!';
+                    log.innerHTML +=
+                        `<p style="color:#fbbf24;font-weight:700;">🏁 Fim de jogo! ${winner} Placar: ${duelPlayerScore} × ${duelAiScore}</p>`;
+                    if (duelPlayerScore > duelAiScore) {
+                        coins += 150;
+                        xp += 100;
+                        if (Math.random() < 0.4) packs++;
+                        showToast('🏆 Vitória! +150 moedas, +100 XP e chance de pacote!');
+                    } else if (duelPlayerScore === duelAiScore) {
+                        coins += 50;
+                        xp += 30;
+                        showToast('🤝 Empate! +50 moedas.');
+                    } else {
+                        xp += 20;
+                        showToast('😞 Derrota. +20 XP de consolação.');
+                    }
+                    updateResources();
+                    saveGame();
+                    return;
+                }
+                const pCard = playerDuelTeam[round % playerDuelTeam.length];
+                const aCard = aiDuelTeam[round % aiDuelTeam.length];
+                const pPower = pCard.sum + Math.floor(Math.random() * 30);
+                const aPower = aCard.sum + Math.floor(Math.random() * 30);
+                const eventRoll = Math.random();
+                let eventText = '';
+                if (eventRoll < 0.2) eventText = '🔥 Falta perigosa! Bônus de ataque!';
+                else if (eventRoll < 0.35) eventText = '🧤 Defesa incrível do goleiro!';
+                else if (eventRoll < 0.5) eventText = '⚡ Contra-ataque rápido!';
+                const pFinal = pPower + (eventRoll < 0.2 ? 30 : 0);
+                const aFinal = aPower + (eventRoll < 0.35 ? 25 : 0);
+                if (pFinal > aFinal) {
+                    duelPlayerScore++;
+                    log.innerHTML +=
+                        `<p>⚽ Rodada ${round+1}: ${pCard.name} (${pFinal}) vence ${aCard.name} (${aFinal}) — GOL! ${eventText}</p>`;
+                } else if (aFinal > pFinal) {
+                    duelAiScore++;
+                    log.innerHTML +=
+                        `<p>🔴 Rodada ${round+1}: ${aCard.name} (${aFinal}) vence ${pCard.name} (${pFinal}) — Gol da IA. ${eventText}</p>`;
+                } else {
+                    log.innerHTML +=
+                        `<p>🟡 Rodada ${round+1}: Empate entre ${pCard.name} e ${aCard.name}. ${eventText}</p>`;
+                }
+                document.getElementById('playerScore').textContent = duelPlayerScore;
+                document.getElementById('aiScore').textContent = duelAiScore;
+                round++;
+                log.scrollTop = log.scrollHeight;
+                setTimeout(playRound, 900);
+            }
+            setTimeout(playRound, 600);
+        }
+
+        // ==================== INIT ====================
+        function init() {
+            generateAllPlayers();
+            loadGame();
+            document.getElementById('languageSelect').value = currentLanguage;
+            updateResources();
+            updateAllTexts();
+            renderAlbum();
+            renderCollection();
+            renderDuelSetup();
+
+            // Nav tab clicks
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    navigateTo(tab.dataset.scene);
+                });
+            });
+
+            // Auto-save periodically
+            setInterval(saveGame, 15000);
+
+            // Initial save
+            saveGame();
+
+            console.log('🏆 FIFA World Cup 2026 TCG — Jogo inicializado!');
+            console.log(`📊 ${allPlayers.length} cartas geradas (${TOTAL_PLAYERS} jogadores + especiais)`);
+            console.log('💾 Dados salvos em localStorage.');
+        }
+
+        // Start the game
+        init();
+        console.log('✅ Todos os sistemas carregados: Álbum, Coleção, Loja, Trocas, Duelos, Configurações.');
+        console.log('🎮 Pronto para jogar! Navegue pelas abas acima.');
+    </script>
+</body>
+</html>
